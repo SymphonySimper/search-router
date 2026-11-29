@@ -16,6 +16,9 @@ export const CONFIG: Record<string, Array<Target>> = {
 	],
 	'gemini.google.com': [{ keys: ['gi'] }],
 
+	// App stores
+	'play.google.com': [{ keys: ['ps', 'playstore'], search: `/store/search?q=${SEARCH_TERMS_PLACEHOLDER}` }],
+
 	// Bills
 	'login.airfiber.co.in': [{ keys: ['airfiber', 'afr'], path: '/customer_portal' }],
 
