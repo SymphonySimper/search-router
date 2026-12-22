@@ -4,7 +4,11 @@ export type Target = {
 	search?: `/${string}{query}${string}`;
 };
 
-export const DEFAULT_KEY = 'default';
+export const DEFAULT_KEY = 'g';
+
+export function hasAccounts(target: Omit<Target, 'keys'>): boolean {
+	return target.path?.includes('{account}') ?? false;
+}
 
 export const CONFIG: Record<string, Array<Target>> = {
 	// AI
@@ -121,7 +125,7 @@ export const CONFIG: Record<string, Array<Target>> = {
 	// Search engines
 	'search.brave.com': [{ keys: ['b'], search: '/search?q={query}' }],
 	'www.google.com': [
-		{ keys: ['default', 'g'], search: '/search?q={query}' },
+		{ keys: ['g'], search: '/search?q={query}' },
 		{ keys: ['flip', 'coin'], path: '/search?q=google%20flip%20a%20coin' },
 		{ keys: ['map', 'm'], path: '/maps', search: '/maps/search/{query}' },
 	],

@@ -7,9 +7,6 @@ deploy:
 dev:
     pnpm run dev
 
-start:
-    pnpm run start
-
 cf-typegen:
     pnpm run cf-typegen
 

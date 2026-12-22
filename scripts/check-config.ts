@@ -1,30 +1,26 @@
-import { CONFIG, DEFAULT_KEY } from '../src/config.ts';
-import { ACCOUNT_KEY_REGEX, KEY_PATTERN, PROTOCOL } from '../src/constants.ts';
-
-const KEY_REGEX = new RegExp(`^${KEY_PATTERN}$`);
+import { CONFIG, DEFAULT_KEY, hasAccounts } from '../src/config.ts';
+import { ACCOUNT_KEY_REGEX, PROTOCOL, SHORTCUT_REGEX } from '../src/constants.ts';
 
 const problems: Array<string> = [];
 const keys = new Set<string>();
 const accountKeys = new Set<string>();
 
 for (const [host, targets] of Object.entries(CONFIG)) {
-	if (host !== encodeURIComponent(host) || !URL.canParse(PROTOCOL + host)) {
+	if (URL.parse(PROTOCOL + host)?.host !== host) {
 		problems.push(`'${host}' is not a valid host.`);
 	}
 
 	for (const target of targets) {
-		const hasAccounts = target.path?.includes('{account}') ?? false;
-
-		if (target.search && target.search.includes('{account}') !== hasAccounts) {
+		if (target.search && target.search.includes('{account}') !== hasAccounts(target)) {
 			problems.push(`'${target.keys[0]}' must have {account} in both path and search, or in neither.`);
 		}
 
 		for (const key of target.keys) {
-			if (!KEY_REGEX.test(key)) problems.push(`'${key}' is not a valid key. It should match '${KEY_PATTERN}'.`);
+			if (`.${key}`.match(SHORTCUT_REGEX)?.[2] !== key) problems.push(`'${key}' can only use a-z, 0-9 and '-'.`);
 			if (keys.has(key)) problems.push(`'${key}' is used more than once.`);
 
 			keys.add(key);
-			if (hasAccounts) accountKeys.add(key);
+			if (hasAccounts(target)) accountKeys.add(key);
 		}
 	}
 }

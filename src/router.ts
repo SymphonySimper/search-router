@@ -1,5 +1,5 @@
-import { CONFIG, DEFAULT_KEY, type Target } from './config.ts';
-import { ACCOUNT_KEY_REGEX, SEARCH_QUERY_PARAM, SHORTCUT_REGEX } from './constants.ts';
+import { CONFIG, DEFAULT_KEY, hasAccounts, type Target } from './config.ts';
+import { ACCOUNT_KEY_REGEX, PROTOCOL, SHORTCUT_REGEX } from './constants.ts';
 
 type Route = Omit<Target, 'keys'> & { host: string };
 
@@ -11,24 +11,28 @@ for (const [host, targets] of Object.entries(CONFIG)) {
 	}
 }
 
-function findShortcut(key: string): { route: Route; account: string } | null {
+function findShortcut(key: string): { route: Route; account?: string } | null {
 	const exact = ROUTES.get(key);
-	if (exact) return { route: exact, account: '0' };
+	if (exact) return { route: exact };
 
 	const [, baseKey, account] = key.match(ACCOUNT_KEY_REGEX) ?? [];
 	const route = ROUTES.get(baseKey);
-	return route?.path?.includes('{account}') ? { route, account } : null;
+	return route && hasAccounts(route) ? { route, account } : null;
+}
+
+function buildUrl(host: string, template: string, query = '', account = '0'): string {
+	return PROTOCOL + host + template.replace('{account}', account).replace('{query}', encodeURIComponent(query));
 }
 
 function searchDefault(query: string): string {
 	const { host, search } = ROUTES.get(DEFAULT_KEY)!;
-	return host + search!.replace('{query}', encodeURIComponent(query));
+	return buildUrl(host, search!, query);
 }
 
 function readQuery(url: URL): string {
 	// pathname search takes precedence over param search
 	const pathname = url.pathname.slice(1);
-	if (!pathname) return url.searchParams.get(SEARCH_QUERY_PARAM) ?? '';
+	if (!pathname) return url.searchParams.get('q') ?? '';
 
 	try {
 		return decodeURIComponent(pathname);
@@ -49,8 +53,8 @@ export function getUrlForRequest(url: URL): string | null {
 	const { host, path = '', search } = route;
 	const terms = query.slice(match[0].length).trim();
 
-	if (!terms) return host + path.replace('{account}', account);
+	if (!terms) return buildUrl(host, path, '', account);
 	if (!search || match[1] === '..') return searchDefault(`site:${host} ${terms}`);
 
-	return host + search.replace('{account}', account).replace('{query}', encodeURIComponent(terms));
+	return buildUrl(host, search, terms, account);
 }
