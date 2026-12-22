@@ -12,11 +12,7 @@ export const DEFAULT_HEADERS: HeadersInit = {
 };
 
 export const KEY_PATTERN = '[a-z0-9-]+';
-export const SITE_SEARCH_PREFIX = '..';
-export const SEARCH_SHORTCUT_REGEX = new RegExp(`^(\\.{1,2})(${KEY_PATTERN})`);
-
-export const ACCOUNT_PLACEHOLDER = '{account}';
-export const DEFAULT_ACCOUNT = '0';
+export const SHORTCUT_REGEX = new RegExp(`^(\\.{1,2})(${KEY_PATTERN})`);
 export const ACCOUNT_KEY_REGEX = /^(.*\D)(\d+)$/;
 
 export const PROTOCOL = 'https://';

@@ -9,8 +9,8 @@
 		"dev": "wrangler dev",
 		"start": "wrangler dev",
 		"cf-typegen": "wrangler types",
-		"config:compile": "node scripts/compile.ts",
-		"typecheck": "pnpm config:compile && tsc --noEmit && tsc --project tsconfig.scripts.json",
+		"config:check": "node scripts/check-config.ts",
+		"typecheck": "pnpm config:check && tsc --noEmit && tsc --project tsconfig.scripts.json",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {

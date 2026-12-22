@@ -43,41 +43,30 @@ Targets are grouped by host in `src/config.ts`. Each key selects its target afte
 ],
 ```
 
-Add `search` when the host has its own search URL. The build replaces `{searchTerms}` with the
-encoded query.
+`path` is the page that a shortcut opens on its own. `search` is the page that it opens with search
+terms, and `{query}` marks where the terms go. Both start after the host.
 
 ```ts
-'www.youtube.com': [
-	{
-		keys: ['youtube', 'yt'],
-		search: `/results?search_query=${SEARCH_TERMS_PLACEHOLDER}`,
-	},
-],
+'www.youtube.com': [{ keys: ['youtube', 'yt'], search: '/results?search_query={query}' }],
 ```
 
-The worker uses HTTPS for every host. `path` sets the target homepage. When a target also has
-`search`, the path prefixes its search URL. Without `search`, the worker uses the default engine
-to search the target host.
-
-Add `{account}` to `path` when the host has numbered accounts. One target then covers all of them.
+Add `{account}` to both when the host has numbered accounts. One target then covers all of them.
 
 ```ts
-'mail.google.com': [
-	{
-		keys: ['gm'],
-		path: '/mail/u/{account}',
-		search: `/#search/${SEARCH_TERMS_PLACEHOLDER}`,
-	},
-],
+'mail.google.com': [{ keys: ['gm'], path: '/mail/u/{account}', search: '/mail/u/{account}/#search/{query}' }],
 ```
+
+The worker uses HTTPS for every host. Without `search`, it uses the default engine to search the
+target host.
 
 The build checks the configuration. A mistake stops the build and tells you the reason.
 
 ## Commands
 
-| Command       | What it does            |
-| ------------- | ----------------------- |
-| `just init`   | Installs the packages   |
-| `just dev`    | Runs it on your machine |
-| `just deploy` | Sends it to Cloudflare  |
-| `just format` | Formats the files       |
+| Command       | What it does                |
+| ------------- | --------------------------- |
+| `just init`   | Installs the packages       |
+| `just dev`    | Runs it on your machine     |
+| `just deploy` | Sends it to Cloudflare      |
+| `just check`  | Checks the config and types |
+| `just format` | Formats the files           |

@@ -1,80 +1,56 @@
-import {
-	ACCOUNT_KEY_REGEX,
-	ACCOUNT_PLACEHOLDER,
-	DEFAULT_ACCOUNT,
-	SEARCH_QUERY_PARAM,
-	SEARCH_SHORTCUT_REGEX,
-	SITE_SEARCH_PREFIX,
-} from './constants.ts';
-import { DEFAULT_ROUTE, PARTS, ROUTES } from './generated.ts';
-import type { DirectSearchRoute, Route } from './types.ts';
+import { CONFIG, DEFAULT_KEY, type Target } from './config.ts';
+import { ACCOUNT_KEY_REGEX, SEARCH_QUERY_PARAM, SHORTCUT_REGEX } from './constants.ts';
 
-type ResultType = string | null;
-type Shortcut = { route: Route; account: string };
+type Route = Omit<Target, 'keys'> & { host: string };
 
-function getPath(route: Route): string {
-	return route.length === 2 || route.length === 4 ? PARTS[route[1]] : '';
-}
+const ROUTES = new Map<string, Route>();
 
-function findShortcut(key: string): Shortcut | null {
-	if (Object.hasOwn(ROUTES, key)) {
-		return { route: ROUTES[key], account: DEFAULT_ACCOUNT };
+for (const [host, targets] of Object.entries(CONFIG)) {
+	for (const { keys, ...target } of targets) {
+		for (const key of keys) ROUTES.set(key, { host, ...target });
 	}
-
-	const match = key.match(ACCOUNT_KEY_REGEX);
-	if (!match || !Object.hasOwn(ROUTES, match[1])) return null;
-
-	const route = ROUTES[match[1]];
-	return getPath(route).includes(ACCOUNT_PLACEHOLDER) ? { route, account: match[2] } : null;
 }
 
-function buildHome(route: Route, account: string): string {
-	return PARTS[route[0]] + getPath(route).replace(ACCOUNT_PLACEHOLDER, account);
+function findShortcut(key: string): { route: Route; account: string } | null {
+	const exact = ROUTES.get(key);
+	if (exact) return { route: exact, account: '0' };
+
+	const [, baseKey, account] = key.match(ACCOUNT_KEY_REGEX) ?? [];
+	const route = ROUTES.get(baseKey);
+	return route?.path?.includes('{account}') ? { route, account } : null;
 }
 
-function buildSearch(route: DirectSearchRoute, encodedQuery: string, account = DEFAULT_ACCOUNT): string {
-	const [beforeIndex, afterIndex] = route.length === 3 ? [route[1], route[2]] : [route[2], route[3]];
-	return buildHome(route, account) + PARTS[beforeIndex] + encodedQuery + PARTS[afterIndex];
+function searchDefault(query: string): string {
+	const { host, search } = ROUTES.get(DEFAULT_KEY)!;
+	return host + search!.replace('{query}', encodeURIComponent(query));
 }
 
-export function getUrlForRequest(url: URL): ResultType {
+function readQuery(url: URL): string {
 	// pathname search takes precedence over param search
-	let query: string = url.pathname.slice(1); // remove '/'
+	const pathname = url.pathname.slice(1);
+	if (!pathname) return url.searchParams.get(SEARCH_QUERY_PARAM) ?? '';
 
-	if (query) {
-		if (query.includes('%')) {
-			try {
-				query = decodeURIComponent(query);
-			} catch {}
-		}
-	} else if (url.search) {
-		query = url.searchParams.get(SEARCH_QUERY_PARAM) ?? '';
+	try {
+		return decodeURIComponent(pathname);
+	} catch {
+		return pathname;
 	}
+}
 
-	query = query.trim();
+export function getUrlForRequest(url: URL): string | null {
+	const query = readQuery(url).trim();
+	if (!query) return null;
 
-	if (query === '') {
-		return null;
-	}
-
-	const match = query.startsWith('.') ? query.match(SEARCH_SHORTCUT_REGEX) : null;
-
-	const shortcut = match ? findShortcut(match[2]) : null;
-
-	if (!match || !shortcut) {
-		return buildSearch(DEFAULT_ROUTE, encodeURIComponent(query));
-	}
+	const match = query.match(SHORTCUT_REGEX);
+	const shortcut = match && findShortcut(match[2]);
+	if (!shortcut) return searchDefault(query);
 
 	const { route, account } = shortcut;
-	query = query.slice(match[0].length).trim();
+	const { host, path = '', search } = route;
+	const terms = query.slice(match[0].length).trim();
 
-	if (query === '') {
-		return buildHome(route, account);
-	}
+	if (!terms) return host + path.replace('{account}', account);
+	if (!search || match[1] === '..') return searchDefault(`site:${host} ${terms}`);
 
-	if (match[1] === SITE_SEARCH_PREFIX || route.length === 1 || route.length === 2) {
-		return buildSearch(DEFAULT_ROUTE, `site%3A${PARTS[route[0]]}%20${encodeURIComponent(query)}`);
-	}
-
-	return buildSearch(route, encodeURIComponent(query), account);
+	return host + search.replace('{account}', account).replace('{query}', encodeURIComponent(terms));
 }

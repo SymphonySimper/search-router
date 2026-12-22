@@ -20,8 +20,8 @@
 		"upstream_protocol": "http",
 	},
 	"build": {
-		"command": "pnpm config:compile",
-		"watch_dir": ["scripts/compile.ts", "src/config.ts"],
+		"command": "pnpm config:check",
+		"watch_dir": ["scripts/check-config.ts", "src/config.ts"],
 	},
 	"observability": {
 		"enabled": false,

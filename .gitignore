@@ -2,5 +2,4 @@ node_modules
 .wrangler
 
 # generated
-src/generated.ts
 worker-configuration.d.ts
