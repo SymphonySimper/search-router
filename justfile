@@ -15,3 +15,4 @@ format:
 
 check:
     pnpm run typecheck
+    pnpm run test

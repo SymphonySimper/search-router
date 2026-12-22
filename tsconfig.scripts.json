@@ -1,11 +1,11 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
-		/* check-config.ts runs under node, and imports src modules with explicit .ts extensions. */
+		/* These files run under node, and import src modules with explicit .ts extensions. */
 		"types": ["node", "./worker-configuration.d.ts"],
-		/* node only strips types, so the script must not use syntax that needs emit. */
+		/* node only strips types, so they must not use syntax that needs emit. */
 		"erasableSyntaxOnly": true,
 		"verbatimModuleSyntax": true
 	},
-	"include": ["scripts/**/*.ts"]
+	"include": ["scripts/**/*.ts", "test/**/*.ts"]
 }

@@ -10,6 +10,7 @@
 		"cf-typegen": "wrangler types",
 		"config:check": "node scripts/check-config.ts",
 		"typecheck": "pnpm config:check && tsc --noEmit && tsc --project tsconfig.scripts.json",
+		"test": "node --test",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {

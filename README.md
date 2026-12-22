@@ -63,10 +63,10 @@ The build checks the configuration. A mistake stops the build and tells you the 
 
 ## Commands
 
-| Command       | What it does                |
-| ------------- | --------------------------- |
-| `just init`   | Installs the packages       |
-| `just dev`    | Runs it on your machine     |
-| `just deploy` | Sends it to Cloudflare      |
-| `just check`  | Checks the config and types |
-| `just format` | Formats the files           |
+| Command       | What it does                       |
+| ------------- | ---------------------------------- |
+| `just init`   | Installs the packages              |
+| `just dev`    | Runs it on your machine            |
+| `just deploy` | Sends it to Cloudflare             |
+| `just check`  | Checks the config, types and tests |
+| `just format` | Formats the files                  |
