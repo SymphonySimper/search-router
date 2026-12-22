@@ -25,11 +25,7 @@ export const CONFIG: Record<string, Array<Target>> = {
 	// Communication
 	'app.element.io': [{ keys: ['element', 'matrix'] }],
 	'discord.com': [{ keys: ['discord', 'dis'], path: '/channels/@me' }],
-	'mail.google.com': [
-		{ keys: ['gm'], path: '/mail/u/0' },
-		{ keys: ['gm1'], path: '/mail/u/1' },
-		{ keys: ['gm2'], path: '/mail/u/2' },
-	],
+	'mail.google.com': [{ keys: ['gm'], path: '/mail/u/{account}', search: `/#search/${SEARCH_TERMS_PLACEHOLDER}` }],
 	'meet.google.com': [{ keys: ['gmeet', 'meet'] }],
 	'web.whatsapp.com': [{ keys: ['wp'] }],
 
@@ -65,7 +61,7 @@ export const CONFIG: Record<string, Array<Target>> = {
 
 	// Dev / tools
 	'github.com': [
-		{ keys: ['github', 'gh'] },
+		{ keys: ['github', 'gh'], search: `/search?q=${SEARCH_TERMS_PLACEHOLDER}` },
 		{ keys: ['repos', 'repo'], path: '/repos?q=contributed-by%3A%40me', search: `+${SEARCH_TERMS_PLACEHOLDER}` },
 		{ keys: ['dots'], path: '/SymphonySimper/.dotfiles' },
 	],
@@ -115,13 +111,13 @@ export const CONFIG: Record<string, Array<Target>> = {
 	],
 
 	// Productivity
-	'calendar.google.com': [{ keys: ['cal', 'calendar'] }],
+	'calendar.google.com': [{ keys: ['cal', 'calendar'], path: '/calendar/u/{account}/r', search: `/search?q=${SEARCH_TERMS_PLACEHOLDER}` }],
 	'docs.google.com': [
-		{ keys: ['doc', 'docs'], path: '/document', search: `?q=${SEARCH_TERMS_PLACEHOLDER}` },
-		{ keys: ['slide', 'slides'], path: '/presentation', search: `?q=${SEARCH_TERMS_PLACEHOLDER}` },
-		{ keys: ['sheet', 'sheets'], path: '/spreadsheets', search: `?q=${SEARCH_TERMS_PLACEHOLDER}` },
+		{ keys: ['doc', 'docs'], path: '/document/u/{account}/', search: `?q=${SEARCH_TERMS_PLACEHOLDER}` },
+		{ keys: ['slide', 'slides'], path: '/presentation/u/{account}/', search: `?q=${SEARCH_TERMS_PLACEHOLDER}` },
+		{ keys: ['sheet', 'sheets'], path: '/spreadsheets/u/{account}/', search: `?q=${SEARCH_TERMS_PLACEHOLDER}` },
 	],
-	'drive.google.com': [{ keys: ['gdrive', 'drive'] }],
+	'drive.google.com': [{ keys: ['gdrive', 'drive'], path: '/drive/u/{account}', search: `/search?q=${SEARCH_TERMS_PLACEHOLDER}` }],
 	'www.figma.com': [{ keys: ['figma'] }],
 
 	// Search engines
@@ -137,7 +133,7 @@ export const CONFIG: Record<string, Array<Target>> = {
 	'www.flipkart.com': [{ keys: ['ft'], search: `/search?q=${SEARCH_TERMS_PLACEHOLDER}` }],
 
 	// Social
-	'www.reddit.com': [{ keys: ['reddit', 'rt'] }],
+	'www.reddit.com': [{ keys: ['reddit', 'rt'], search: `/search/?q=${SEARCH_TERMS_PLACEHOLDER}` }],
 	'x.com': [{ keys: ['x', 'twitter'], search: `/search?q=${SEARCH_TERMS_PLACEHOLDER}` }],
 
 	// Utilities

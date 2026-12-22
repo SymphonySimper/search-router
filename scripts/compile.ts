@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { CONFIG, DEFAULT_SEARCH_KEY, SEARCH_TERMS_PLACEHOLDER } from '../src/config.ts';
-import { KEY_PATTERN, PROTOCOL, RESERVED_PATHNAMES } from '../src/constants.ts';
+import { ACCOUNT_KEY_REGEX, ACCOUNT_PLACEHOLDER, DEFAULT_ACCOUNT, KEY_PATTERN, PROTOCOL, RESERVED_PATHNAMES } from '../src/constants.ts';
 import type { Parts, Route } from '../src/types.ts';
 
 const RESERVED_PATHNAMES_VALUES = Object.values(RESERVED_PATHNAMES);
@@ -11,6 +11,7 @@ const KEY_REGEX = new RegExp(`^${KEY_PATTERN}$`);
 
 const parts: Parts = [];
 const routes = new Map<string, Route>();
+const accountKeys = new Set<string>();
 
 function addToParts(value: string): number {
 	let index = parts.indexOf(value);
@@ -41,7 +42,7 @@ for (const [host, targets] of Object.entries(CONFIG)) {
 		const value: Route = [hostIndex];
 
 		if (path !== undefined) {
-			if (isNotURL(parts[hostIndex], path)) {
+			if (isNotURL(parts[hostIndex], path.replace(ACCOUNT_PLACEHOLDER, DEFAULT_ACCOUNT))) {
 				throw new Error(`Not a valid path: ${path}`);
 			}
 
@@ -71,7 +72,19 @@ for (const [host, targets] of Object.entries(CONFIG)) {
 			}
 
 			routes.set(key, value);
+
+			if (path?.includes(ACCOUNT_PLACEHOLDER)) {
+				accountKeys.add(key);
+			}
 		}
+	}
+}
+
+for (const key of routes.keys()) {
+	const baseKey = key.match(ACCOUNT_KEY_REGEX)?.[1];
+
+	if (baseKey && accountKeys.has(baseKey)) {
+		throw new Error(`'${key}' is already an account of '${baseKey}'.`);
 	}
 }
 

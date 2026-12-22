@@ -13,12 +13,18 @@ The examples use `go.example.com` as the address.
 | `/?q=rust traits` | the same                                  |
 | `/.b rust`        | Brave, and it searches for `rust`         |
 | `/.repos`         | `https://github.com/repos`                |
-| `/.repos actions` | Google, with a site search for GitHub     |
+| `/.gh actions`    | GitHub, and it searches for `actions`     |
+| `/..gh actions`   | Google, with a site search for GitHub     |
+| `/.gm3`           | Gmail, for the account at `/u/3`          |
+| `/.gm3 invoice`   | the same account, searching for `invoice` |
 | `/.c 111`         | `https://symphonysimper.com/color/111`    |
 
 - The pathname takes precedence over the `q` parameter.
 - A shortcut starts with `.` and selects a target.
 - A shortcut without search terms opens the target homepage.
+- Two dots search the target host with the default engine, even when the target has its own search.
+- A number after an account shortcut selects the account. Numbers start at 0, the default, and follow
+  the browser's sign-in order.
 - A target without its own search uses the default engine to search its host.
 - Keys are case-sensitive. An unknown shortcut remains part of the default search query.
 - An empty query returns a 404.
@@ -52,6 +58,18 @@ encoded query.
 The worker uses HTTPS for every host. `path` sets the target homepage. When a target also has
 `search`, the path prefixes its search URL. Without `search`, the worker uses the default engine
 to search the target host.
+
+Add `{account}` to `path` when the host has numbered accounts. One target then covers all of them.
+
+```ts
+'mail.google.com': [
+	{
+		keys: ['gm'],
+		path: '/mail/u/{account}',
+		search: `/#search/${SEARCH_TERMS_PLACEHOLDER}`,
+	},
+],
+```
 
 The build checks the configuration. A mistake stops the build and tells you the reason.
 
