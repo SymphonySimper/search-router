@@ -5,18 +5,20 @@
 	"type": "module",
 	"packageManager": "pnpm@12.23.0",
 	"scripts": {
-		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
-		"cf-typegen": "wrangler types",
+		"deploy": "pnpm config:check && cf deploy",
+		"dev": "cf dev",
+		"cf-typegen": "cf workers types",
 		"config:check": "node scripts/check-config.ts",
 		"typecheck": "pnpm config:check && tsc --noEmit && tsc --project tsconfig.scripts.json",
 		"test": "node --test",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {
+		"@cloudflare/vite-plugin": "^2.2.0",
 		"@types/node": "^26.6.12",
+		"cf": "^1.2.0",
 		"prettier": "^3.10.3",
 		"typescript": "^7.1.2",
-		"wrangler": "^4.176.0"
+		"vite": "^8.4.4"
 	}
 }

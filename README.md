@@ -59,7 +59,7 @@ Add `{account}` to both when the host has numbered accounts. One target then cov
 The worker uses HTTPS for every host. Without `search`, it uses the default engine to search the
 target host.
 
-The build checks the configuration. A mistake stops the build and tells you the reason.
+Every deploy checks the configuration first. A mistake stops the deploy and tells you the reason.
 
 ## Commands
 
