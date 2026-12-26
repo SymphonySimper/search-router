@@ -89,8 +89,8 @@ export const CONFIG: Record<string, Array<Target>> = {
 	'www.youtube.com': [{ keys: ['yt'], search: '/results?search_query={query}' }],
 
 	// Finance
+	'ims.indiapost.gov.in/plicustomerportal/home': [{ keys: ['pli'] }],
 	'passbook.epfindia.gov.in': [{ keys: ['pfbook'], path: '/MemberPassBook/login' }],
-	'pli.indiapost.gov.in': [{ keys: ['pli'] }],
 	'unifiedportal-mem.epfindia.gov.in': [{ keys: ['epfo', 'pf'], path: '/memberinterface' }],
 
 	// Gaming
